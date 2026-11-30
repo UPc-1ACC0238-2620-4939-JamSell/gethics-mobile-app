@@ -27,6 +27,8 @@ interface FinanceService {
     suspend fun getSummary(
         @Query("ownerId") ownerId: String,
         @Query("from") from: String?,
-        @Query("to") to: String?
+        @Query("to") to: String?,
+        @Query("type") type: String?,
+        @Query("status") status: String?
     ): Response<FinancialSummaryResponse>
 }

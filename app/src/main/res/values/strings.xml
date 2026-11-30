@@ -24,6 +24,16 @@
     <string name="finance_by_month">Ver por mes</string>
     <string name="finance_empty">No existen movimientos registrados para el periodo seleccionado.</string>
 
+    <!-- US-41: filtros de movimientos -->
+    <string name="finance_filter_type_all">Todos</string>
+    <string name="finance_filter_status_active">Vigentes</string>
+    <string name="finance_filter_status_voided">Anulados</string>
+    <string name="finance_filter_range">Rango de fechas</string>
+    <string name="finance_filter_clear_range">Quitar rango</string>
+    <string name="finance_filter_clear">Limpiar filtros</string>
+    <string name="finance_filter_apply">Aplicar</string>
+    <string name="finance_filter_cancel">Cancelar</string>
+    <string name="finance_voided_label">Anulado</string>
     <!-- Registrar ingreso / gasto -->
     <string name="tx_title">Registrar ingreso / gasto</string>
     <string name="tx_type">Tipo</string>
