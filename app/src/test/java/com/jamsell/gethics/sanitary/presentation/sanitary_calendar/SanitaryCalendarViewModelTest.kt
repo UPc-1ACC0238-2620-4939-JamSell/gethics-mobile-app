@@ -70,6 +70,7 @@ class SanitaryCalendarViewModelTest {
             return rescheduleResponse()
         }
 
+        override suspend fun syncEvents(request: com.jamsell.gethics.sanitary.data.SyncSanitaryEventsRequest): retrofit2.Response<com.jamsell.gethics.sanitary.data.SanitarySyncResponse> = error("no usado")
         override suspend fun cancelEvent(animalId: String, eventId: String): Response<Unit> {
             cancelled += animalId to eventId
             return cancelResponse()

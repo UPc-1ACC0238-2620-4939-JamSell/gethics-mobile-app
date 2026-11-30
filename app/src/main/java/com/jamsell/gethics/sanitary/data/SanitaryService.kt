@@ -65,4 +65,7 @@ interface SanitaryService {
     /** US14. Historial completo del animal; un UUID sin eventos (o inexistente) responde 200 con "Sin registros.". */
     @GET("api/v1/animals/{animalId}/clinical-history")
     suspend fun getClinicalHistory(@Path("animalId") animalId: String): Response<ClinicalHistoryResponse>
+    @POST("api/v1/sanitary-events/sync")
+    suspend fun syncEvents(@Body request: SyncSanitaryEventsRequest): Response<SanitarySyncResponse>
 }
+

@@ -45,6 +45,7 @@ class SanitaryRepositoryTest {
         override suspend fun rescheduleEvent(animalId: String, eventId: String, request: RescheduleSanitaryEventRequest) = error("no usado")
         override suspend fun getUpcomingEvents(days: Int) = error("no usado")
 
+        override suspend fun syncEvents(request: com.jamsell.gethics.sanitary.data.SyncSanitaryEventsRequest): retrofit2.Response<com.jamsell.gethics.sanitary.data.SanitarySyncResponse> = error("no usado")
         override suspend fun cancelEvent(animalId: String, eventId: String) = cancel(animalId, eventId)
         override suspend fun registerEvent(animalId: String, request: RegisterSanitaryEventRequest) = register(request)
         override suspend fun getCalendar(year: Int, month: Int) = calendar(year, month)
