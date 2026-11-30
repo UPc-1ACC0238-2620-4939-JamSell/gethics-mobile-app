@@ -6,7 +6,7 @@ import androidx.room.PrimaryKey
 import com.jamsell.gethics.sanitary.data.RegisterSanitaryEventRequest
 import com.jamsell.gethics.sanitary.data.SanitaryEventType
 import com.jamsell.gethics.sanitary.data.ScheduleSanitaryEventRequest
-
+import com.jamsell.gethics.sanitary.data.SyncSanitaryOperationRequest
 /** US35: operaciones que se pueden crear sin conexion. Room guarda los enums por nombre. */
 enum class PendingSanitaryOperationType { REGISTER, SCHEDULE }
 
@@ -52,3 +52,10 @@ fun ScheduleSanitaryEventRequest.toPending(animalId: String, createdAt: Long) = 
 fun PendingSanitaryOperationEntity.toRegisterRequest() = RegisterSanitaryEventRequest(eventType, date, description, clientRequestId)
 
 fun PendingSanitaryOperationEntity.toScheduleRequest() = ScheduleSanitaryEventRequest(eventType, date, description, clientRequestId)
+/** US-40: la operacion guardada como item del lote. date es occurredAt (REGISTER) o scheduledDate (SCHEDULE). */
+fun PendingSanitaryOperationEntity.toSyncItem() = when (operation) {
+    PendingSanitaryOperationType.REGISTER ->
+        SyncSanitaryOperationRequest(operation, animalId, eventType, date, null, description, clientRequestId)
+    PendingSanitaryOperationType.SCHEDULE ->
+        SyncSanitaryOperationRequest(operation, animalId, eventType, null, date, description, clientRequestId)
+}

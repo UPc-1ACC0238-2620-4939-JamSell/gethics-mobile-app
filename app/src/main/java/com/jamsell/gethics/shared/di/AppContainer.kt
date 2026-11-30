@@ -83,7 +83,7 @@ class AppContainer(context: Context) {
     val sanitarySyncer by lazy {
         SanitarySyncer(sanitaryService, database.getPendingSanitaryOperationDao())
     }
-
+    val pendingSanitaryDao by lazy { database.getPendingSanitaryOperationDao() }
     // veterinary
     val veterinaryService: VeterinaryService by lazy { retrofit.create(VeterinaryService::class.java) }
     val veterinaryRepository by lazy {

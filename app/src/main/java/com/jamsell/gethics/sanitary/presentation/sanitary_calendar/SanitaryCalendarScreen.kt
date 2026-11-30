@@ -140,6 +140,9 @@ fun SanitaryCalendarScreen(
     var eventToReschedule by remember { mutableStateOf<ScheduledEventDto?>(null) }
     val rescheduling = viewModel.rescheduling.value
     val busy = completing || viewModel.cancelling.value || rescheduling
+    val syncQueue = viewModel.syncQueue.value
+    val syncing = viewModel.syncing.value
+    val syncMessage = viewModel.syncMessage.value
 
     Column(
         modifier = Modifier
@@ -175,6 +178,12 @@ fun SanitaryCalendarScreen(
         )
 
         Spacer(Modifier.height(16.dp))
+        // US-40: estado de la cola offline y boton para reintentar
+        if (syncQueue.total > 0 || syncMessage != null) {
+            SyncCard(queue = syncQueue, syncing = syncing, message = syncMessage, onRetry = viewModel::retrySync)
+            Spacer(Modifier.height(12.dp))
+        }
+
         // US13: validacion local o message del backend al registrar una vacuna como aplicada
         if (actionMessage.isNotEmpty()) {
             Text(text = actionMessage, modifier = Modifier.padding(bottom = 12.dp), style = ActionMessageStyle)
@@ -497,5 +506,33 @@ private fun weekdayAbbreviation(date: LocalDate, locale: Locale): String =
 private fun EmptyMessage(message: String) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(text = message, style = EmptyStyle, textAlign = TextAlign.Center)
+    }
+}
+
+
+/** US-40: pendientes / con error de la cola offline, boton "Reintentar sincronizacion" y el resultado del ultimo intento. */
+@Composable
+private fun SyncCard(queue: SyncQueueState, syncing: Boolean, message: SyncMessage?, onRetry: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = CardShape,
+        color = Color.White,
+        border = BorderStroke(1.dp, CardBorder),
+        shadowElevation = 0.dp
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (queue.total > 0) {
+                Text(text = stringResource(R.string.sanitary_sync_summary, queue.pending, queue.failed), style = EventTitleStyle)
+                OutlinedButton(onClick = onRetry, enabled = !syncing, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(if (syncing) R.string.sanitary_sync_retrying else R.string.sanitary_sync_retry))
+                }
+            }
+            when (message) {
+                null -> Unit
+                SyncMessage.Done -> Text(text = stringResource(R.string.sanitary_sync_done), style = EventSubtitleStyle)
+                is SyncMessage.Rejected -> Text(text = stringResource(R.string.sanitary_sync_rejected, message.count), style = ActionMessageStyle)
+                SyncMessage.NetworkError -> Text(text = stringResource(R.string.sanitary_sync_network_error), style = ActionMessageStyle)
+            }
+        }
     }
 }

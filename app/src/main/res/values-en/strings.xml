@@ -36,7 +36,12 @@
     <string name="tx_save">Save</string>
     <string name="tx_error_amount">Enter an amount greater than zero</string>
     <string name="tx_error_category">Category is required</string>
-
+    <string name="sanitary_sync_summary">Pending: %1$d · Failed: %2$d</string>
+    <string name="sanitary_sync_retry">Retry sync</string>
+    <string name="sanitary_sync_retrying">Syncing…</string>
+    <string name="sanitary_sync_done">Sync complete. Your events are now on the server.</string>
+    <string name="sanitary_sync_rejected">Everything possible was sent, but the server rejected %1$d event(s). They are still saved on your device.</string>
+    <string name="sanitary_sync_network_error">Cannot reach the server. Your events are still saved and will be sent when the network is back.</string>
     <!-- Reports -->
     <string name="reports_title">Reports</string>
     <string name="reports_from">From</string>

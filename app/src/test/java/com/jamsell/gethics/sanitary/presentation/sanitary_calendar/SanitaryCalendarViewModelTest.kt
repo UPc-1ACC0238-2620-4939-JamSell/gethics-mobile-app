@@ -1,14 +1,24 @@
 package com.jamsell.gethics.sanitary.presentation.sanitary_calendar
 
+import com.jamsell.gethics.sanitary.data.CompleteSanitaryEventRequest
 import com.jamsell.gethics.sanitary.data.RegisterSanitaryEventRequest
 import com.jamsell.gethics.sanitary.data.RescheduleSanitaryEventRequest
 import com.jamsell.gethics.sanitary.data.SanitaryCalendarResponse
 import com.jamsell.gethics.sanitary.data.SanitaryEventType
-import com.jamsell.gethics.sanitary.data.CompleteSanitaryEventRequest
-import com.jamsell.gethics.sanitary.data.ScheduleSanitaryEventRequest
 import com.jamsell.gethics.sanitary.data.SanitaryService
+import com.jamsell.gethics.sanitary.data.SanitarySyncResponse
+import com.jamsell.gethics.sanitary.data.SanitarySyncResult
+import com.jamsell.gethics.sanitary.data.SanitarySyncStatus
+import com.jamsell.gethics.sanitary.data.ScheduleSanitaryEventRequest
 import com.jamsell.gethics.sanitary.data.ScheduledEventDto
+import com.jamsell.gethics.sanitary.data.SyncSanitaryEventsRequest
+import com.jamsell.gethics.sanitary.data.local.FakePendingSanitaryOperationDao
+import com.jamsell.gethics.sanitary.data.local.PendingSanitaryOperationEntity
+import com.jamsell.gethics.sanitary.data.local.PendingSanitaryOperationStatus
+import com.jamsell.gethics.sanitary.data.local.PendingSanitaryOperationType
 import com.jamsell.gethics.sanitary.data.repository.SanitaryRepository
+import com.jamsell.gethics.sanitary.data.sync.SanitarySyncer
+import com.jamsell.gethics.sanitary.presentation.register_event.FUTURE_DATE_ERROR
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -18,6 +28,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,12 +37,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import retrofit2.Response
-import com.jamsell.gethics.sanitary.presentation.register_event.FUTURE_DATE_ERROR
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.ResponseBody.Companion.toResponseBody
 import java.time.Clock
-import java.time.LocalDate
 import java.time.Instant
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 
@@ -56,6 +65,7 @@ class SanitaryCalendarViewModelTest {
         val completeResponse: () -> Response<Unit> = { Response.success(Unit) },
         val cancelResponse: () -> Response<Unit> = { Response.success(Unit) },
         val rescheduleResponse: suspend () -> Response<Unit> = { Response.success(Unit) },
+        val syncResponse: suspend (SyncSanitaryEventsRequest) -> Response<SanitarySyncResponse> = { error("no usado") },
         val events: (YearMonth) -> List<ScheduledEventDto>
     ) : SanitaryService {
         override suspend fun getUpcomingEvents(days: Int) = error("no usado")
@@ -69,6 +79,8 @@ class SanitaryCalendarViewModelTest {
             rescheduled += Triple(animalId, eventId, request)
             return rescheduleResponse()
         }
+
+        override suspend fun syncEvents(request: SyncSanitaryEventsRequest) = syncResponse(request)
 
         override suspend fun cancelEvent(animalId: String, eventId: String): Response<Unit> {
             cancelled += animalId to eventId
@@ -367,5 +379,99 @@ class SanitaryCalendarViewModelTest {
         assertEquals(RescheduleError.PastDate, viewModel.rescheduleError.value)
         viewModel.clearRescheduleError()
         assertEquals(null, viewModel.rescheduleError.value)
+    }
+
+    // ---------------- US-40: reintentar sincronizacion ----------------
+
+    private fun queued(id: String, status: PendingSanitaryOperationStatus = PendingSanitaryOperationStatus.PENDING) =
+        PendingSanitaryOperationEntity(
+            id, PendingSanitaryOperationType.REGISTER, "animal-uuid", SanitaryEventType.CHECKUP,
+            "2026-10-04T00:00:00", null, 1L, status,
+            if (status == PendingSanitaryOperationStatus.FAILED) "Rechazado" else null
+        )
+
+    private fun syncResult(id: String, status: SanitarySyncStatus, message: String? = null) =
+        Response.success(SanitarySyncResponse(listOf(SanitarySyncResult(id, status, null, message))))
+
+    private fun syncViewModel(service: FakeService, dao: FakePendingSanitaryOperationDao) =
+        SanitaryCalendarViewModel(SanitaryRepository(service), clockAt("2026-10-04T15:00:00Z"), dao, SanitarySyncer(service, dao))
+
+    @Test
+    fun `la cola muestra cuantas operaciones estan pendientes y cuantas con error`() = runTest(dispatcher) {
+        val dao = FakePendingSanitaryOperationDao()
+        dao.insert(queued("a"))
+        dao.insert(queued("b"))
+        dao.insert(queued("c", PendingSanitaryOperationStatus.FAILED))
+        val viewModel = syncViewModel(FakeService { emptyList() }, dao)
+        advanceUntilIdle()
+
+        assertEquals(SyncQueueState(pending = 2, failed = 1), viewModel.syncQueue.value)
+    }
+
+    @Test
+    fun `reintentar con exito vacia la cola, avisa y recarga el mes`() = runTest(dispatcher) {
+        val dao = FakePendingSanitaryOperationDao()
+        dao.insert(queued("a", PendingSanitaryOperationStatus.FAILED))
+        val service = FakeService(syncResponse = { syncResult("a", SanitarySyncStatus.CREATED) }) { emptyList() }
+        val viewModel = syncViewModel(service, dao)
+        advanceUntilIdle()
+
+        viewModel.retrySync()
+        assertTrue(viewModel.syncing.value)
+        advanceUntilIdle()
+
+        assertFalse(viewModel.syncing.value)
+        assertEquals(SyncMessage.Done, viewModel.syncMessage.value)
+        assertEquals(SyncQueueState(), viewModel.syncQueue.value)
+        assertEquals(2, service.requested.size) // carga inicial + recarga tras sincronizar
+    }
+
+    @Test
+    fun `reintentar sin red avisa y deja los eventos intactos en la cola`() = runTest(dispatcher) {
+        val dao = FakePendingSanitaryOperationDao()
+        dao.insert(queued("a", PendingSanitaryOperationStatus.FAILED))
+        val service = FakeService(syncResponse = { throw java.io.IOException("sin red") }) { emptyList() }
+        val viewModel = syncViewModel(service, dao)
+        advanceUntilIdle()
+
+        viewModel.retrySync()
+        advanceUntilIdle()
+
+        assertEquals(SyncMessage.NetworkError, viewModel.syncMessage.value)
+        assertEquals(1, viewModel.syncQueue.value.total) // nada se perdio
+        assertFalse(viewModel.syncing.value)
+        assertEquals(1, service.requested.size) // sin recarga
+    }
+
+    @Test
+    fun `si el servidor rechaza la operacion queda con error y se informa cuantas`() = runTest(dispatcher) {
+        val dao = FakePendingSanitaryOperationDao()
+        dao.insert(queued("a", PendingSanitaryOperationStatus.FAILED))
+        val service = FakeService(syncResponse = { syncResult("a", SanitarySyncStatus.REJECTED, "Animal no encontrado") }) { emptyList() }
+        val viewModel = syncViewModel(service, dao)
+        advanceUntilIdle()
+
+        viewModel.retrySync()
+        advanceUntilIdle()
+
+        assertEquals(SyncMessage.Rejected(1), viewModel.syncMessage.value)
+        assertEquals(SyncQueueState(pending = 0, failed = 1), viewModel.syncQueue.value)
+    }
+
+    @Test
+    fun `un segundo toque durante la sincronizacion envia un solo lote`() = runTest(dispatcher) {
+        val dao = FakePendingSanitaryOperationDao()
+        dao.insert(queued("a", PendingSanitaryOperationStatus.FAILED))
+        var calls = 0
+        val service = FakeService(syncResponse = { calls++; delay(1_000); syncResult("a", SanitarySyncStatus.CREATED) }) { emptyList() }
+        val viewModel = syncViewModel(service, dao)
+        advanceUntilIdle()
+
+        viewModel.retrySync()
+        runCurrent()
+        viewModel.retrySync()
+        advanceUntilIdle()
+
+        assertEquals(1, calls)
     }
 }
