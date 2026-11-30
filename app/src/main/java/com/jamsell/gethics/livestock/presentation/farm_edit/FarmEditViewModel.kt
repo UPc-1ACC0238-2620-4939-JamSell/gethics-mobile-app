@@ -68,7 +68,7 @@ class FarmEditViewModel(
     fun load() {
         _farm.value = UIState(isLoading = true)
         viewModelScope.launch {
-            _farm.value = when (val result = repository.getFarm(ownerId, farmId)) {
+            _farm.value = when (val result = repository.getFarm(farmId)) {
                 is Resource.Success -> UIState(data = result.data)
                 is Resource.Error -> UIState(message = result.message ?: LOAD_FARM_ERROR)
             }

@@ -8,17 +8,15 @@ import com.jamsell.gethics.shared.common.Resource
 import com.jamsell.gethics.shared.data.remote.errorMessage
 import java.io.IOException
 
-/** US-32. Las granjas no se guardan en Room: ver y editar una granja necesita al backend. */
+/** Granjas. Sin cache: si no hay conexion el llamador decide que mostrar en su lugar. Ver y editar una granja necesita al backend. */
 class FarmRepository(private val service: FarmService) {
 
-    /** El backend aun no tiene GET de granja por id: se busca en las granjas del dueno. */
-    suspend fun getFarm(ownerId: String, farmId: String): Resource<Farm> =
+    suspend fun getFarm(id: String): Resource<Farm> =
         try {
-            val response = service.getFarms(ownerId)
+            val response = service.getFarm(id)
             val body = response.body()
             if (response.isSuccessful && body != null) {
-                body.farms.firstOrNull { it.id == farmId }?.let { Resource.Success(it.toFarm()) }
-                    ?: Resource.Error(FARM_NOT_FOUND)
+                Resource.Success(body.toFarm())
             } else {
                 Resource.Error(response.errorMessage())
             }
@@ -26,7 +24,7 @@ class FarmRepository(private val service: FarmService) {
             Resource.Error(CONNECTION_ERROR)
         }
 
-    /** Escenario 1: guarda nombre, ubicacion y tamano. 409: el nombre ya lo usa otra granja del dueno. */
+    /** US-32. Escenario 1: guarda nombre, ubicacion y tamano. 409: el nombre ya lo usa otra granja del dueno. */
     suspend fun updateFarm(id: String, name: String, location: String, sizeHectares: Double?): Resource<Farm> =
         try {
             val response = service.updateFarm(id, UpdateFarmRequest(name, location, sizeHectares))

@@ -38,6 +38,9 @@ class FarmEditViewModelTest {
     private class FakeFarmService(val update: () -> Response<FarmResponse>) : FarmService {
         val updates = mutableListOf<UpdateFarmRequest>()
 
+        override suspend fun getFarm(farmId: String) =
+            Response.success(FarmResponse(farmId, "o1", "La Esperanza", "Cusco", 12.5, "ACTIVE"))
+
         override suspend fun getFarms(ownerId: String) =
             Response.success(FarmListResponse(listOf(FarmResponse("f1", ownerId, "La Esperanza", "Cusco", 12.5, "ACTIVE")), null))
 

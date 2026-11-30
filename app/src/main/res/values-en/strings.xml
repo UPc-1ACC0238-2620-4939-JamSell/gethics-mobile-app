@@ -41,7 +41,12 @@
     <string name="reports_title">Reports</string>
     <string name="reports_from">From</string>
     <string name="reports_to">To</string>
-    <string name="reports_generate">Generate report</string>
+    <string name="reports_apply_filters">Apply filters</string>
+    <string name="reports_clear_filters">Clear filters</string>
+    <string name="reports_filter_all">All</string>
+    <string name="reports_filters_active">Active filters: %1$s</string>
+    <string name="reports_no_results_filtered">No movements match these filters in the period.</string>
+    <string name="reports_exported">Report exported: %1$s</string>
     <string name="reports_finance">Finance</string>
     <string name="reports_health">Herd health</string>
     <string name="reports_productivity">Productivity</string>
@@ -116,6 +121,13 @@
     <string name="sanitary_calendar_cancel_event">Cancel event</string>
     <string name="sanitary_calendar_cancel_confirm">Do you want to cancel this event?</string>
     <string name="sanitary_calendar_cancel_keep">No, keep it</string>
+    <!-- US47: reschedule a scheduled event -->
+    <string name="sanitary_calendar_reschedule_event">Reschedule event</string>
+    <string name="sanitary_calendar_reschedule_date">New date</string>
+    <string name="sanitary_calendar_reschedule_notes">Notes (optional)</string>
+    <string name="sanitary_calendar_reschedule_confirm">Reschedule</string>
+    <string name="sanitary_calendar_reschedule_past_date">The new date can\'t be earlier than today.</string>
+    <string name="sanitary_calendar_reschedule_error">Couldn\'t reschedule the event</string>
     <string name="sanitary_saved_offline">Saved offline. It will sync when you\'re back online.</string>
     <string name="sanitary_calendar_type_vaccination">Vaccine</string>
     <string name="sanitary_calendar_type_treatment">Treatment</string>
@@ -144,6 +156,24 @@
     <string name="iot_readings_title_with_code">Readings · %1$s</string>
     <string name="iot_readings_empty">This device has not reported any readings yet.</string>
     <string name="iot_readings_loading_more">Loading more readings…</string>
+    <string name="iot_readings_device">Device: %1$s</string>
+    <string name="iot_readings_loading">Loading readings…</string>
+    <string name="iot_readings_progress">Showing %1$d of %2$d readings</string>
+    <string name="iot_readings_retry">Retry</string>
+    <string name="iot_readings_error_connection">Connection error. Check your internet and try again.</string>
+    <string name="iot_readings_empty_filtered">No readings available in the selected range.</string>
+    <string name="iot_readings_device_unavailable">The device is not available. Go back to IoT devices and pick one.</string>
+    <string name="iot_filter_from">From date</string>
+    <string name="iot_filter_to">To date</string>
+    <string name="iot_filter_not_set">Not set</string>
+    <string name="iot_filter_clear_date">Clear %1$s</string>
+    <string name="iot_filter_apply">Apply filters</string>
+    <string name="iot_filter_clear">Clear filters</string>
+    <string name="iot_filter_invalid_range">Invalid range: the start date cannot be after the end date.</string>
+    <string name="iot_filter_active">Active filters: %1$s</string>
+    <string name="iot_filter_range_both">%1$s – %2$s</string>
+    <string name="iot_filter_range_from">from %1$s</string>
+    <string name="iot_filter_range_to">until %1$s</string>
 
     <!-- Animals: detail, edit, register and deactivation (US05-US08) -->
     <string name="animal_back">Back</string>
@@ -263,4 +293,28 @@
     <string name="farm_error_not_found">Farm not found</string>
     <string name="farm_error_load">Could not load the farm</string>
     <string name="farm_error_save">Could not save the farm</string>
+    <string name="animal_status_active">Active</string>
+    <string name="animal_status_sold">Sold</string>
+    <string name="animal_status_deceased">Deceased</string>
+    <string name="animal_status_inactive">Inactive</string>
+    <string name="animal_detail_status">Status</string>
+    <string name="animal_detail_farm">Farm</string>
+    <string name="animal_detail_no_farm">No farm assigned</string>
+    <!-- US46: upcoming sanitary event alerts -->
+    <string name="upcoming_events_title">Upcoming events</string>
+    <string name="upcoming_events_open">View upcoming events</string>
+    <string name="upcoming_events_back">Back</string>
+    <string name="upcoming_events_empty">No pending alerts.</string>
+    <string name="upcoming_events_load_error">Couldn\'t load the upcoming events</string>
+    <string name="upcoming_events_unknown_animal">Unidentified animal</string>
+    <string name="upcoming_events_badge_overdue">Overdue</string>
+    <string name="upcoming_events_badge_urgent">Urgent</string>
+    <string name="upcoming_events_badge_upcoming">Upcoming</string>
+    <string name="upcoming_events_due_today">Due today</string>
+    <string name="upcoming_events_due_tomorrow">Due tomorrow</string>
+    <string name="upcoming_events_due_in_days">Due in %1$d days</string>
+    <string name="upcoming_events_overdue_yesterday">Overdue since yesterday</string>
+    <string name="upcoming_events_overdue_days">Overdue by %1$d days</string>
+    <string name="upcoming_events_attention_one">1 event needs attention</string>
+    <string name="upcoming_events_attention_many">%1$d events need attention</string>
 </resources>

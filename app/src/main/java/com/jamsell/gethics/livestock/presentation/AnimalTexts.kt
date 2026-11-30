@@ -7,6 +7,7 @@ import com.jamsell.gethics.R
 import com.jamsell.gethics.livestock.data.repository.CONNECTION_ERROR
 import com.jamsell.gethics.livestock.data.repository.FARM_NOT_FOUND
 import com.jamsell.gethics.livestock.domain.model.Animal
+import com.jamsell.gethics.livestock.domain.model.AnimalStatus
 import com.jamsell.gethics.livestock.presentation.animal_register.FUTURE_BIRTH_DATE_ERROR
 import com.jamsell.gethics.livestock.presentation.animal_register.INVALID_WEIGHT_ERROR
 import com.jamsell.gethics.livestock.presentation.animal_register.REQUIRED_FIELD_ERROR
@@ -86,4 +87,14 @@ fun localizedMessage(message: String?): String = when (message) {
     LOAD_FARM_ERROR -> stringResource(R.string.farm_error_load)
     SAVE_FARM_ERROR -> stringResource(R.string.farm_error_save)
     else -> message
+}
+
+/** Estado de un animal concreto en singular ("Activo" / "Active"). Sin dato o desconocido: null, no se inventa. */
+@Composable
+fun animalStatusText(status: String?): String? = when (AnimalStatus.fromName(status)) {
+    AnimalStatus.ACTIVE -> stringResource(R.string.animal_status_active)
+    AnimalStatus.SOLD -> stringResource(R.string.animal_status_sold)
+    AnimalStatus.DECEASED -> stringResource(R.string.animal_status_deceased)
+    AnimalStatus.INACTIVE -> stringResource(R.string.animal_status_inactive)
+    null -> null
 }

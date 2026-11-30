@@ -38,6 +38,14 @@ interface SanitaryService {
         @Body request: CompleteSanitaryEventRequest
     ): Response<Unit>
 
+    /** US47. Cambia la fecha (y opcionalmente las notas) del mismo evento SCHEDULED. 200; 400 fecha pasada; 404; 409 si no esta SCHEDULED. */
+    @POST("api/v1/animals/{animalId}/sanitary-events/{eventId}/reschedule")
+    suspend fun rescheduleEvent(
+        @Path("animalId") animalId: String,
+        @Path("eventId") eventId: String,
+        @Body request: RescheduleSanitaryEventRequest
+    ): Response<Unit>
+
     /**
      * US33. Cancela un evento sanitario programado.
      * El backend responde con el evento actualizado, pero Mobile no necesita consumir
@@ -49,6 +57,10 @@ interface SanitaryService {
         @Path("animalId") animalId: String,
         @Path("eventId") eventId: String
     ): Response<Unit>
+
+    /** US46. Eventos SCHEDULED que vencen en los proximos days dias (1 a 30), mas los ya vencidos. 400 fuera de rango. */
+    @GET("api/v1/sanitary-events/upcoming")
+    suspend fun getUpcomingEvents(@Query("days") days: Int): Response<UpcomingSanitaryEventsResponse>
 
     /** US14. Historial completo del animal; un UUID sin eventos (o inexistente) responde 200 con "Sin registros.". */
     @GET("api/v1/animals/{animalId}/clinical-history")

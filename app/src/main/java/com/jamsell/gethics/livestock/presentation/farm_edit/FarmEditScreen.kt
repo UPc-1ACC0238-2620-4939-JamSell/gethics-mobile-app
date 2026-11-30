@@ -98,7 +98,7 @@ private fun FarmForm(
 ) {
     // Se precarga una sola vez por granja.
     var name by rememberSaveable(farm.id) { mutableStateOf(farm.name) }
-    var location by rememberSaveable(farm.id) { mutableStateOf(farm.location) }
+    var location by rememberSaveable(farm.id) { mutableStateOf(farm.location.orEmpty()) }
     var size by rememberSaveable(farm.id) {
         mutableStateOf(farm.sizeHectares?.let { String.format(Locale.US, "%.2f", it).trimEnd('0').trimEnd('.') }.orEmpty())
     }

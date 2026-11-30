@@ -20,10 +20,17 @@ class FarmRepositoryTest {
 
     private class FakeFarmService(
         val list: () -> Response<FarmListResponse> = { error("no usado") },
+        val get: () -> Response<FarmResponse> = { error("no usado") },
         val update: () -> Response<FarmResponse> = { error("no usado") }
     ) : FarmService {
         var lastOwner: String? = null
+        var lastFarm: String? = null
         var lastUpdate: Pair<String, UpdateFarmRequest>? = null
+
+        override suspend fun getFarm(farmId: String): Response<FarmResponse> {
+            lastFarm = farmId
+            return get()
+        }
 
         override suspend fun getFarms(ownerId: String): Response<FarmListResponse> {
             lastOwner = ownerId
@@ -42,29 +49,31 @@ class FarmRepositoryTest {
         Response.error(code, body.toResponseBody("application/json".toMediaType()))
 
     @Test
-    fun `getFarm busca la granja entre las del dueno`() {
-        val service = FakeFarmService(list = { Response.success(FarmListResponse(listOf(farm("f1"), farm("f2", "Otra")), null)) })
+    fun `getFarm pide la granja por su id y la devuelve con su dueno y tamano`() {
+        val service = FakeFarmService(get = { Response.success(farm("f2", "Otra")) })
 
-        val result = runBlocking { FarmRepository(service).getFarm("owner-1", "f2") }
+        val result = runBlocking { FarmRepository(service).getFarm("f2") }
 
         assertTrue(result is Resource.Success)
         assertEquals("Otra", result.data?.name)
-        assertEquals("owner-1", service.lastOwner)
+        assertEquals("owner-1", result.data?.ownerId)
+        assertEquals(12.5, result.data?.sizeHectares)
+        assertEquals("f2", service.lastFarm)
     }
 
     @Test
-    fun `getFarm con una granja que ya no esta devuelve error`() {
-        val service = FakeFarmService(list = { Response.success(FarmListResponse(emptyList(), "No hay granjas registradas.")) })
+    fun `getFarm con una granja que ya no esta devuelve el message del backend`() {
+        val service = FakeFarmService(get = { failure(404, """{"message":"Farm not found"}""") })
 
-        val result = runBlocking { FarmRepository(service).getFarm("owner-1", "f1") }
+        val result = runBlocking { FarmRepository(service).getFarm("f1") }
 
         assertTrue(result is Resource.Error)
-        assertEquals(FARM_NOT_FOUND, result.message)
+        assertEquals("Farm not found", result.message)
     }
 
     @Test
     fun `getFarm sin conexion devuelve el error de conexion`() {
-        val result = runBlocking { FarmRepository(FakeFarmService(list = { throw IOException() })).getFarm("owner-1", "f1") }
+        val result = runBlocking { FarmRepository(FakeFarmService(get = { throw IOException() })).getFarm("f1") }
 
         assertEquals(CONNECTION_ERROR, result.message)
     }

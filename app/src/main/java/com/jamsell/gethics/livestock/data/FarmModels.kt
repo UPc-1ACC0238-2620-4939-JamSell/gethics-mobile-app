@@ -7,7 +7,7 @@ data class FarmResponse(
     val id: String,
     val ownerId: String,
     val name: String,
-    val location: String,
+    val location: String?,
     val sizeHectares: Double?,
     val status: String?
 )
@@ -18,4 +18,4 @@ data class FarmListResponse(val farms: List<FarmResponse>, val message: String?)
 /** US-32: reemplazo completo de nombre, ubicacion y tamano (tamano null = sin registrar). */
 data class UpdateFarmRequest(val name: String, val location: String, val sizeHectares: Double?)
 
-fun FarmResponse.toFarm() = Farm(id, ownerId, name, location, sizeHectares)
+fun FarmResponse.toFarm() = Farm(id = id, name = name, location = location, ownerId = ownerId, sizeHectares = sizeHectares)

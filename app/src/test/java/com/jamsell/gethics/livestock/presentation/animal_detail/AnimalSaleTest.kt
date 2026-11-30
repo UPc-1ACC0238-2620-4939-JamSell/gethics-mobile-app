@@ -77,7 +77,7 @@ class AnimalSaleTest {
     private fun saleBody() = AnimalSaleResponse("a1", "SOLD", 1500.0, "2026-11-10", "tx-1")
 
     private fun viewModel(service: FakeService, dao: FakeDao = FakeDao()) =
-        AnimalDetailViewModel(LivestockRepository(service, dao), "a1", "owner-1", clock)
+        AnimalDetailViewModel(LivestockRepository(service, dao), "a1", ownerId = "owner-1", clock = clock)
 
     // ---------------- validacion pura ----------------
 
