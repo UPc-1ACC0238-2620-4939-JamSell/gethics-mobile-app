@@ -76,7 +76,12 @@
     <string name="notif_title">Notificaciones</string>
     <string name="notif_push">Notificaciones push</string>
     <string name="notif_push_desc">Recibe alertas sanitarias y financieras en tu celular.</string>
-
+    <string name="sanitary_sync_summary">Pendientes: %1$d · Con error: %2$d</string>
+    <string name="sanitary_sync_retry">Reintentar sincronización</string>
+    <string name="sanitary_sync_retrying">Sincronizando…</string>
+    <string name="sanitary_sync_done">Sincronización completada. Tus eventos ya están en el servidor.</string>
+    <string name="sanitary_sync_rejected">Se envió lo que se pudo, pero el servidor rechazó %1$d evento(s). Siguen guardados en tu dispositivo.</string>
+    <string name="sanitary_sync_network_error">No hay conexión con el servidor. Tus eventos siguen guardados y se enviarán cuando vuelva la red.</string>
     <!-- Ajustes -->
     <string name="settings_open">Ajustes</string>
     <string name="settings_title">Ajustes</string>
