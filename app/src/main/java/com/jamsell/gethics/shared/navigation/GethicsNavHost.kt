@@ -7,6 +7,8 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.jamsell.gethics.analytics.presentation.alerts.AlertsScreen
+import com.jamsell.gethics.analytics.presentation.alerts.AlertsViewModel
 import com.jamsell.gethics.analytics.presentation.reports.ReportsScreen
 import com.jamsell.gethics.analytics.presentation.reports.ReportsViewModel
 import com.jamsell.gethics.finance.presentation.finance_summary.FinanceSummaryScreen
@@ -14,6 +16,10 @@ import com.jamsell.gethics.finance.presentation.finance_summary.FinanceSummaryVi
 import com.jamsell.gethics.finance.presentation.register_transaction.RegisterTransactionScreen
 import com.jamsell.gethics.finance.presentation.register_transaction.RegisterTransactionViewModel
 import com.jamsell.gethics.iam.domain.model.Role
+import com.jamsell.gethics.iot.presentation.devices.DevicesScreen
+import com.jamsell.gethics.iot.presentation.devices.DevicesViewModel
+import com.jamsell.gethics.iot.presentation.readings.DeviceReadingsScreen
+import com.jamsell.gethics.iot.presentation.readings.DeviceReadingsViewModel
 import com.jamsell.gethics.iam.presentation.forgot_password.ForgotPasswordScreen
 import com.jamsell.gethics.iam.presentation.forgot_password.ForgotPasswordViewModel
 import com.jamsell.gethics.iam.presentation.profile.ProfileScreen
@@ -24,18 +30,29 @@ import com.jamsell.gethics.iam.presentation.sign_in.SignInScreen
 import com.jamsell.gethics.iam.presentation.sign_in.SignInViewModel
 import com.jamsell.gethics.iam.presentation.sign_up.SignUpScreen
 import com.jamsell.gethics.iam.presentation.sign_up.SignUpViewModel
+import com.jamsell.gethics.livestock.domain.model.AnimalStatus
 import com.jamsell.gethics.livestock.presentation.animal_detail.AnimalDetailScreen
 import com.jamsell.gethics.livestock.presentation.animal_detail.AnimalDetailViewModel
+import com.jamsell.gethics.livestock.presentation.animal_edit.AnimalEditScreen
+import com.jamsell.gethics.livestock.presentation.animal_edit.AnimalEditViewModel
 import com.jamsell.gethics.livestock.presentation.animal_list.AnimalListScreen
 import com.jamsell.gethics.livestock.presentation.animal_list.AnimalListViewModel
 import com.jamsell.gethics.livestock.presentation.animal_register.AnimalRegisterScreen
 import com.jamsell.gethics.livestock.presentation.animal_register.AnimalRegisterViewModel
+import com.jamsell.gethics.livestock.presentation.farm_edit.FarmEditScreen
+import com.jamsell.gethics.livestock.presentation.farm_edit.FarmEditViewModel
 import com.jamsell.gethics.sanitary.presentation.clinical_history.ClinicalHistoryScreen
 import com.jamsell.gethics.sanitary.presentation.clinical_history.ClinicalHistoryViewModel
 import com.jamsell.gethics.sanitary.presentation.register_event.RegisterEventScreen
 import com.jamsell.gethics.sanitary.presentation.register_event.RegisterEventViewModel
+import com.jamsell.gethics.sanitary.presentation.schedule_vaccination.ScheduleVaccinationScreen
+import com.jamsell.gethics.sanitary.presentation.schedule_vaccination.ScheduleVaccinationViewModel
 import com.jamsell.gethics.sanitary.presentation.sanitary_calendar.SanitaryCalendarScreen
 import com.jamsell.gethics.sanitary.presentation.sanitary_calendar.SanitaryCalendarViewModel
+import com.jamsell.gethics.sanitary.presentation.upcoming_events.UpcomingEventsScreen
+import com.jamsell.gethics.sanitary.presentation.upcoming_events.UpcomingEventsViewModel
+import com.jamsell.gethics.notifications.presentation.settings.SettingsScreen
+import com.jamsell.gethics.notifications.presentation.settings.NotificationSettingsViewModel
 import com.jamsell.gethics.shared.di.AppContainer
 import com.jamsell.gethics.shared.di.gethicsViewModel
 import com.jamsell.gethics.subscription.presentation.plans.PlansScreen
@@ -67,9 +84,8 @@ fun GethicsNavHost(
         composable(Routes.SIGN_IN) {
             SignInScreen(
                 viewModel = gethicsViewModel { SignInViewModel(container.authRepository) },
-                onSignedIn = {
-                    // TODO: navegar segun el rol real devuelto por el login
-                    navController.navigate(Routes.homeFor(Role.GANADERO)) {
+                onSignedIn = { role ->
+                    navController.navigate(Routes.homeFor(role)) {
                         popUpTo(Routes.SIGN_IN) { inclusive = true }
                     }
                 },
@@ -114,54 +130,120 @@ fun GethicsNavHost(
             AnimalListScreen(
                 viewModel = gethicsViewModel { AnimalListViewModel(container.livestockRepository) },
                 onAnimalClick = { id -> navController.navigate(Routes.animalDetail(id)) },
-                onAddAnimal = { navController.navigate(Routes.ANIMAL_REGISTER) }
+                onAddAnimal = { navController.navigate(Routes.ANIMAL_REGISTER) },
+                onOpenAlerts = { navController.navigate(Routes.ALERTS) },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) }
             )
         }
         composable(Routes.ANIMAL_REGISTER) {
             AnimalRegisterScreen(
                 viewModel = gethicsViewModel { AnimalRegisterViewModel(container.livestockRepository) },
+                onBack = { navController.popBackStack() },
                 onSaved = { navController.popBackStack() }
             )
         }
         composable(
             route = Routes.ANIMAL_DETAIL,
-            arguments = listOf(navArgument("animalId") { type = NavType.LongType })
+            arguments = listOf(navArgument("animalId") { type = NavType.StringType })
         ) { entry ->
-            val animalId = entry.arguments?.getLong("animalId") ?: 0L
+            val animalId = entry.arguments?.getString("animalId").orEmpty()
             AnimalDetailScreen(
-                viewModel = gethicsViewModel { AnimalDetailViewModel(container.livestockRepository) },
+                viewModel = gethicsViewModel { AnimalDetailViewModel(container.livestockRepository, animalId, container.farmRepository, container.sessionStorage.getOwnerId()) },
                 animalId = animalId,
-                onOpenClinicalHistory = { id -> navController.navigate(Routes.clinicalHistory(id)) }
+                onBack = { navController.popBackStack() },
+                onEdit = { id -> navController.navigate(Routes.animalEdit(id)) },
+                onEditFarm = { farmId -> navController.navigate(Routes.farmEdit(farmId)) },
+                onOpenClinicalHistory = { id -> navController.navigate(Routes.clinicalHistory(id)) },
+                onRegisterEvent = { id -> navController.navigate(Routes.registerEvent(id)) },
+                onScheduleVaccination = { id -> navController.navigate(Routes.scheduleVaccination(id)) }
+            )
+        }
+        composable(
+            route = Routes.ANIMAL_EDIT,
+            arguments = listOf(navArgument("animalId") { type = NavType.StringType })
+        ) { entry ->
+            val animalId = entry.arguments?.getString("animalId").orEmpty()
+            AnimalEditScreen(
+                viewModel = gethicsViewModel { AnimalEditViewModel(container.livestockRepository, animalId) },
+                onBack = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = Routes.FARM_EDIT,
+            arguments = listOf(navArgument("farmId") { type = NavType.StringType })
+        ) { entry ->
+            val farmId = entry.arguments?.getString("farmId").orEmpty()
+            FarmEditScreen(
+                viewModel = gethicsViewModel { FarmEditViewModel(container.farmRepository, farmId, container.sessionStorage.getOwnerId()) },
+                onBack = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() }
             )
         }
 
         // ---------------- sanitary ----------------
         composable(Routes.SANITARY_CALENDAR) {
             SanitaryCalendarScreen(
-                viewModel = gethicsViewModel { SanitaryCalendarViewModel(container.sanitaryRepository) },
-                onRegisterEvent = { navController.navigate(Routes.REGISTER_EVENT) }
+                viewModel = gethicsViewModel {
+                    SanitaryCalendarViewModel(
+                        container.sanitaryRepository,
+                        queue = container.pendingSanitaryDao,
+                        syncer = container.sanitarySyncer
+                    )
+                },                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                onOpenUpcoming = { navController.navigate(Routes.UPCOMING_EVENTS) }
             )
         }
-        composable(Routes.REGISTER_EVENT) {
+        composable(Routes.UPCOMING_EVENTS) {
+            UpcomingEventsScreen(
+                viewModel = gethicsViewModel {
+                    UpcomingEventsViewModel(container.sanitaryRepository) {
+                        // US46: nombre (o arete) de cada animal activo para mostrar a quien corresponde cada evento
+                        (container.livestockRepository.getAnimals(null, AnimalStatus.ACTIVE).data ?: emptyList())
+                            .associate { it.id to it.name }
+                    }
+                },
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable(
+            route = Routes.REGISTER_EVENT,
+            arguments = listOf(navArgument("animalId") { type = NavType.StringType })
+        ) { entry ->
             RegisterEventScreen(
                 viewModel = gethicsViewModel { RegisterEventViewModel(container.sanitaryRepository) },
-                onSaved = { navController.popBackStack() }
+                animalId = entry.arguments?.getString("animalId").orEmpty(),
+                onSaved = { navController.popBackStack() },
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable(
+            route = Routes.SCHEDULE_VACCINATION,
+            arguments = listOf(navArgument("animalId") { type = NavType.StringType })
+        ) { entry ->
+            ScheduleVaccinationScreen(
+                viewModel = gethicsViewModel { ScheduleVaccinationViewModel(container.sanitaryRepository) },
+                animalId = entry.arguments?.getString("animalId").orEmpty(),
+                onScheduled = { navController.popBackStack() },
+                onBack = { navController.popBackStack() }
             )
         }
         composable(
             route = Routes.CLINICAL_HISTORY,
-            arguments = listOf(navArgument("animalId") { type = NavType.LongType })
+            arguments = listOf(navArgument("animalId") { type = NavType.StringType })
         ) { entry ->
+            val animalId = entry.arguments?.getString("animalId").orEmpty()
             ClinicalHistoryScreen(
-                viewModel = gethicsViewModel { ClinicalHistoryViewModel(container.sanitaryRepository) },
-                animalId = entry.arguments?.getLong("animalId") ?: 0L
+                viewModel = gethicsViewModel { ClinicalHistoryViewModel(container.sanitaryRepository, animalId) },
+                onBack = { navController.popBackStack() }
             )
         }
 
         // ---------------- veterinary ----------------
         composable(Routes.ASSIGNED_CLIENTS) {
             AssignedClientsScreen(
-                viewModel = gethicsViewModel { AssignedClientsViewModel(container.veterinaryRepository) },
+                viewModel = gethicsViewModel { AssignedClientsViewModel(container.veterinaryService) },
                 onClientClick = { id -> navController.navigate(Routes.clientPatients(id)) }
             )
         }
@@ -179,21 +261,75 @@ fun GethicsNavHost(
         // ---------------- finance ----------------
         composable(Routes.FINANCE_SUMMARY) {
             FinanceSummaryScreen(
-                viewModel = gethicsViewModel { FinanceSummaryViewModel(container.financeRepository) },
-                onRegisterTransaction = { navController.navigate(Routes.REGISTER_TRANSACTION) }
+                viewModel = gethicsViewModel {
+                    FinanceSummaryViewModel(container.financeRepository, container.sessionStorage.getOwnerId())
+                },
+                onRegisterTransaction = { navController.navigate(Routes.REGISTER_TRANSACTION) },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) }
             )
         }
         composable(Routes.REGISTER_TRANSACTION) {
             RegisterTransactionScreen(
-                viewModel = gethicsViewModel { RegisterTransactionViewModel(container.financeRepository) },
-                onSaved = { navController.popBackStack() }
+                viewModel = gethicsViewModel {
+                    RegisterTransactionViewModel(container.financeRepository, container.sessionStorage.getOwnerId())
+                },
+                onSaved = { navController.popBackStack() },
+                onBack = { navController.popBackStack() }
             )
         }
 
         // ---------------- analytics ----------------
         composable(Routes.REPORTS) {
             ReportsScreen(
-                viewModel = gethicsViewModel { ReportsViewModel(container.analyticsRepository) }
+                viewModel = gethicsViewModel {
+                    ReportsViewModel(container.analyticsRepository, container.sessionStorage.getOwnerId())
+                },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                onOpenDevices = { navController.navigate(Routes.DEVICES) }
+            )
+        }
+        composable(Routes.ALERTS) {
+            AlertsScreen(
+                viewModel = gethicsViewModel {
+                    AlertsViewModel(container.alertRepository, container.sessionStorage.getOwnerId())
+                },
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        // ---------------- iot ----------------
+        composable(Routes.DEVICES) {
+            DevicesScreen(
+                viewModel = gethicsViewModel {
+                    DevicesViewModel(container.iotRepository, container.sessionStorage.getOwnerId())
+                },
+                onBack = { navController.popBackStack() },
+                onOpenReadings = { id, code -> navController.navigate(Routes.deviceReadings(id, code)) }
+            )
+        }
+        composable(
+            route = Routes.DEVICE_READINGS,
+            arguments = listOf(
+                navArgument("deviceId") { type = NavType.StringType },
+                navArgument("code") { type = NavType.StringType; defaultValue = "" }
+            )
+        ) { entry ->
+            val deviceId = entry.arguments?.getString("deviceId").orEmpty()
+            val code = entry.arguments?.getString("code").orEmpty()
+            DeviceReadingsScreen(
+                viewModel = gethicsViewModel { DeviceReadingsViewModel(container.iotRepository, deviceId) },
+                deviceCode = code,
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        // ---------------- settings (notificaciones + idioma) ----------------
+        composable(Routes.SETTINGS) {
+            SettingsScreen(
+                viewModel = gethicsViewModel {
+                    NotificationSettingsViewModel(container.notificationRepository, container.sessionStorage.getOwnerId())
+                },
+                onBack = { navController.popBackStack() }
             )
         }
 

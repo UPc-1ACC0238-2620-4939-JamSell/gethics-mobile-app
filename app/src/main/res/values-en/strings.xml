@@ -1,0 +1,336 @@
+<resources>
+    <string name="app_name">Gethics</string>
+
+    <!-- Common -->
+    <string name="common_accept">OK</string>
+    <string name="common_cancel">Cancel</string>
+
+    <!-- Bottom bar -->
+    <string name="nav_herd">Herd</string>
+    <string name="nav_clients">Clients</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_finance">Finance</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Finance -->
+    <string name="finance_title">Finance</string>
+    <string name="finance_balance">Balance</string>
+    <string name="finance_income">Income</string>
+    <string name="finance_expense">Expenses</string>
+    <string name="finance_register">Register transaction</string>
+    <string name="finance_all_history">Entire history</string>
+    <string name="finance_see_all">View all</string>
+    <string name="finance_by_month">View by month</string>
+    <string name="finance_empty">No transactions registered for the selected period.</string>
+
+    <!-- US-41: movement filters -->
+    <string name="finance_filter_type_all">All</string>
+    <string name="finance_filter_status_active">Active</string>
+    <string name="finance_filter_status_voided">Voided</string>
+    <string name="finance_filter_range">Date range</string>
+    <string name="finance_filter_clear_range">Clear range</string>
+    <string name="finance_filter_clear">Clear filters</string>
+    <string name="finance_filter_apply">Apply</string>
+    <string name="finance_filter_cancel">Cancel</string>
+    <string name="finance_voided_label">Voided</string>
+
+    <!-- Register income / expense -->
+    <string name="tx_title">Register income / expense</string>
+    <string name="tx_type">Type</string>
+    <string name="tx_income">Income</string>
+    <string name="tx_expense">Expense</string>
+    <string name="tx_amount">Amount (S/)</string>
+    <string name="tx_category">Category</string>
+    <string name="tx_date">Date</string>
+    <string name="tx_description">Description (optional)</string>
+    <string name="tx_save">Save</string>
+    <string name="tx_error_amount">Enter an amount greater than zero</string>
+    <string name="tx_error_category">Category is required</string>
+    <string name="sanitary_sync_summary">Pending: %1$d · Failed: %2$d</string>
+    <string name="sanitary_sync_retry">Retry sync</string>
+    <string name="sanitary_sync_retrying">Syncing…</string>
+    <string name="sanitary_sync_done">Sync complete. Your events are now on the server.</string>
+    <string name="sanitary_sync_rejected">Everything possible was sent, but the server rejected %1$d event(s). They are still saved on your device.</string>
+    <string name="sanitary_sync_network_error">Cannot reach the server. Your events are still saved and will be sent when the network is back.</string>
+    <!-- Reports -->
+    <string name="reports_title">Reports</string>
+    <string name="reports_from">From</string>
+    <string name="reports_to">To</string>
+    <string name="reports_apply_filters">Apply filters</string>
+    <string name="reports_clear_filters">Clear filters</string>
+    <string name="reports_filter_all">All</string>
+    <string name="reports_filters_active">Active filters: %1$s</string>
+    <string name="reports_no_results_filtered">No movements match these filters in the period.</string>
+    <string name="reports_exported">Report exported: %1$s</string>
+    <string name="reports_finance">Finance</string>
+    <string name="reports_health">Herd health</string>
+    <string name="reports_productivity">Productivity</string>
+    <string name="reports_net">Net result</string>
+    <string name="reports_limited">Limited data</string>
+    <string name="reports_ok">Enough data</string>
+    <string name="reports_error_range">The start date cannot be after the end date</string>
+
+    <!-- Alerts (US21) -->
+    <string name="alerts_title">Alerts</string>
+    <string name="alerts_back">Back</string>
+    <string name="alerts_type_sanitary">Health</string>
+    <string name="alerts_type_financial">Financial</string>
+    <string name="alerts_type_combined">Combined</string>
+    <string name="alerts_risk_low">Low risk</string>
+    <string name="alerts_risk_medium">Medium risk</string>
+    <string name="alerts_risk_high">High risk</string>
+    <string name="alerts_risk_critical">Critical risk</string>
+    <string name="alerts_status_pending">Pending</string>
+    <string name="alerts_status_sent">Sent</string>
+    <string name="alerts_status_read">Read</string>
+    <string name="alerts_empty">No alerts registered.</string>
+    <string name="alerts_load_error">Couldn\'t load alerts</string>
+    <string name="alerts_no_date">No date recorded</string>
+
+    <!-- Notifications -->
+    <string name="notif_title">Notifications</string>
+    <string name="notif_push">Push notifications</string>
+    <string name="notif_push_desc">Get health and finance alerts on your phone.</string>
+
+    <!-- Settings -->
+    <string name="settings_open">Settings</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_loading">Loading…</string>
+    <string name="settings_language">Language</string>
+    <string name="lang_system">System language</string>
+    <string name="lang_es">Español</string>
+    <string name="lang_en">English</string>
+
+    <!-- Herd / Livestock inventory -->
+    <string name="livestock_title">Livestock Inventory</string>
+    <plurals name="livestock_animal_count">
+        <item quantity="one">%d animal</item>
+        <item quantity="other">%d animals</item>
+    </plurals>
+    <plurals name="livestock_results_count">
+        <item quantity="one">%d RESULT</item>
+        <item quantity="other">%d RESULTS</item>
+    </plurals>
+    <string name="livestock_offline">Offline: showing saved data</string>
+    <string name="livestock_offline_since">Offline: data saved on %1$s</string>
+    <string name="livestock_add">Register animal</string>
+    <string name="livestock_search_hint">Search by ear tag or breed</string>
+    <string name="livestock_search_clear">Clear search</string>
+    <string name="livestock_filter_by_status">Filter by status: %1$s</string>
+    <string name="livestock_selected">Selected</string>
+    <string name="livestock_status_active">Active</string>
+    <string name="livestock_status_sold">Sold</string>
+    <string name="livestock_status_deceased">Deceased</string>
+    <string name="livestock_status_inactive">Inactive</string>
+    <string name="livestock_empty">No animals registered.</string>
+    <string name="livestock_no_results">No results.</string>
+
+    <!-- Health calendar -->
+    <string name="sanitary_calendar_title">Health calendar</string>
+    <string name="sanitary_calendar_previous_month">Previous month</string>
+    <string name="sanitary_calendar_next_month">Next month</string>
+    <string name="sanitary_calendar_mark_applied">Mark vaccine as applied</string>
+    <string name="sanitary_calendar_register">Register</string>
+    <string name="sanitary_calendar_applied_on">Application date</string>
+    <string name="sanitary_calendar_empty">No pending activities.</string>
+    <string name="sanitary_calendar_cancel_event">Cancel event</string>
+    <string name="sanitary_calendar_cancel_confirm">Do you want to cancel this event?</string>
+    <string name="sanitary_calendar_cancel_keep">No, keep it</string>
+    <!-- US47: reschedule a scheduled event -->
+    <string name="sanitary_calendar_reschedule_event">Reschedule event</string>
+    <string name="sanitary_calendar_reschedule_date">New date</string>
+    <string name="sanitary_calendar_reschedule_notes">Notes (optional)</string>
+    <string name="sanitary_calendar_reschedule_confirm">Reschedule</string>
+    <string name="sanitary_calendar_reschedule_past_date">The new date can\'t be earlier than today.</string>
+    <string name="sanitary_calendar_reschedule_error">Couldn\'t reschedule the event</string>
+    <string name="sanitary_saved_offline">Saved offline. It will sync when you\'re back online.</string>
+    <string name="sanitary_calendar_type_vaccination">Vaccine</string>
+    <string name="sanitary_calendar_type_treatment">Treatment</string>
+    <string name="sanitary_calendar_type_disease">Disease</string>
+    <string name="sanitary_calendar_type_checkup">Checkup</string>
+    <string name="sanitary_calendar_type_other">Other</string>
+
+    <!-- Export report (US39) -->
+    <string name="reports_export">Export report</string>
+    <string name="reports_exporting">Exporting…</string>
+    <string name="reports_export_share_title">Share report</string>
+
+    <!-- IoT devices (US23 and US37) -->
+    <string name="iot_open">IoT devices</string>
+    <string name="iot_title">IoT devices</string>
+    <string name="iot_code">Device code</string>
+    <string name="iot_link">Link device</string>
+    <string name="iot_error_code">Enter the device code (50 characters maximum)</string>
+    <string name="iot_loading">Loading devices…</string>
+    <string name="iot_empty">You have not linked any device yet.</string>
+    <string name="iot_status_connected">Connected</string>
+    <string name="iot_status_disconnected">Disconnected</string>
+    <string name="iot_last_reading">Last reading: %1$s</string>
+    <string name="iot_no_reading">no readings</string>
+    <string name="iot_readings_title">Sensor readings</string>
+    <string name="iot_readings_title_with_code">Readings · %1$s</string>
+    <string name="iot_readings_empty">This device has not reported any readings yet.</string>
+    <string name="iot_readings_loading_more">Loading more readings…</string>
+    <string name="iot_readings_device">Device: %1$s</string>
+    <string name="iot_readings_loading">Loading readings…</string>
+    <string name="iot_readings_progress">Showing %1$d of %2$d readings</string>
+    <string name="iot_readings_retry">Retry</string>
+    <string name="iot_readings_error_connection">Connection error. Check your internet and try again.</string>
+    <string name="iot_readings_empty_filtered">No readings available in the selected range.</string>
+    <string name="iot_readings_device_unavailable">The device is not available. Go back to IoT devices and pick one.</string>
+    <string name="iot_filter_from">From date</string>
+    <string name="iot_filter_to">To date</string>
+    <string name="iot_filter_not_set">Not set</string>
+    <string name="iot_filter_clear_date">Clear %1$s</string>
+    <string name="iot_filter_apply">Apply filters</string>
+    <string name="iot_filter_clear">Clear filters</string>
+    <string name="iot_filter_invalid_range">Invalid range: the start date cannot be after the end date.</string>
+    <string name="iot_filter_active">Active filters: %1$s</string>
+    <string name="iot_filter_range_both">%1$s – %2$s</string>
+    <string name="iot_filter_range_from">from %1$s</string>
+    <string name="iot_filter_range_to">until %1$s</string>
+
+    <!-- Animals: detail, edit, register and deactivation (US05-US08) -->
+    <string name="animal_back">Back</string>
+    <string name="animal_cancel">Cancel</string>
+    <string name="animal_accept">OK</string>
+    <string name="animal_pick_date">Pick a date</string>
+    <string name="animal_select_breed">Select a breed</string>
+    <string name="animal_select_date">Select a date</string>
+    <string name="animal_sex_male">Male</string>
+    <string name="animal_sex_female">Female</string>
+    <string name="animal_sex_unspecified">Unspecified</string>
+    <plurals name="animal_age_years">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
+    </plurals>
+    <plurals name="animal_age_months">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <string name="animal_age_less_than_month">Less than 1 month</string>
+
+    <string name="animal_detail_photo">Animal photo</string>
+    <string name="animal_detail_edit">Edit animal</string>
+    <string name="animal_detail_profile">PROFILE</string>
+    <string name="animal_detail_general_data">General data</string>
+    <string name="animal_detail_tag">Tag ID #%1$s</string>
+    <string name="animal_detail_breed">Breed</string>
+    <string name="animal_detail_age">Age</string>
+    <string name="animal_detail_gender">Gender</string>
+    <string name="animal_detail_birth">Birth date</string>
+    <string name="animal_detail_weight">Weight</string>
+    <string name="animal_detail_weight_unset">Not recorded</string>
+    <string name="animal_detail_qr">QR code</string>
+    <string name="animal_detail_qr_image">Animal QR code</string>
+    <string name="animal_detail_history">View clinical history</string>
+    <string name="animal_detail_register_event">Register health event</string>
+    <string name="animal_detail_schedule_vaccine">Schedule vaccination</string>
+
+    <string name="animal_deactivate_button">Deactivate animal</string>
+    <string name="animal_deactivate_title">Deactivate this animal?</string>
+    <string name="animal_deactivate_message">It will no longer appear in your active animals list. Its health and clinical history is kept and its scheduled events are cancelled.</string>
+    <string name="animal_deactivate_confirm">Deactivate</string>
+    <string name="animal_deactivate_keep">No, keep it</string>
+    <string name="animal_deactivate_error_prefix">Could not deactivate: %1$s</string>
+
+    <string name="animal_edit_title">Edit animal</string>
+    <string name="animal_edit_tag_title">Identifier / ear tag</string>
+    <string name="animal_edit_tag_hint">The ear tag identifies the animal and cannot be changed.</string>
+    <string name="animal_edit_name_title">Name (optional)</string>
+    <string name="animal_edit_name_placeholder">E.g. Luna</string>
+    <string name="animal_edit_breed_title">Breed</string>
+    <string name="animal_edit_birth_title">Birth date</string>
+    <string name="animal_edit_sex_title">Sex</string>
+    <string name="animal_edit_save">Save changes</string>
+
+    <string name="animal_register_title">Register New Animal</string>
+    <string name="animal_register_tag_label">Ear Tag Number</string>
+    <string name="animal_register_tag_placeholder">E.g. MX-00123</string>
+    <string name="animal_register_breed_label">Breed</string>
+    <string name="animal_register_birth_label">Date of Birth</string>
+    <string name="animal_register_birth_placeholder">mm/dd/yyyy</string>
+    <string name="animal_register_weight_label">Initial Weight</string>
+    <string name="animal_register_photo_label">Photo</string>
+    <string name="animal_register_photo_description">Animal photo</string>
+    <string name="animal_register_photo_upload">Upload photo</string>
+    <string name="animal_register_photo_title">Upload a photo of the cow</string>
+    <string name="animal_register_photo_hint">Tap to take a photo or pick one from the gallery</string>
+    <string name="animal_register_save">Save Record</string>
+    <string name="animal_error_required">This field is required</string>
+    <string name="animal_error_future_birth">The birth date cannot be in the future</string>
+    <string name="animal_error_invalid_weight">Enter a weight greater than 0</string>
+
+    <!-- Sale, QR and farm edit (US-29, US-30, US-32) -->
+    <string name="animal_sale_button">Register sale</string>
+    <string name="animal_sale_title">Register the sale</string>
+    <string name="animal_sale_message">The animal will be marked as sold and the income will be recorded in your finances. Its history is kept.</string>
+    <string name="animal_sale_price_label">Sale price</string>
+    <string name="animal_sale_date_label">Sale date</string>
+    <string name="animal_sale_date_hint">Format yyyy-mm-dd</string>
+    <string name="animal_sale_confirm">Sell</string>
+    <string name="animal_sale_error_price">The price must be greater than 0 (up to 2 decimals)</string>
+    <string name="animal_sale_error_date">Enter a valid date (yyyy-mm-dd)</string>
+    <string name="animal_sale_error_future">The sale date cannot be in the future</string>
+    <string name="animal_sale_error_prefix">Could not register the sale: %1$s</string>
+    <string name="animal_detail_edit_farm">Edit farm</string>
+
+    <string name="livestock_qr_open">Find by QR</string>
+    <string name="livestock_qr_title">Find by QR code</string>
+    <string name="livestock_qr_message">Scan the animal\'s QR or type its code.</string>
+    <string name="livestock_qr_label">QR code (GTH-…)</string>
+    <string name="livestock_qr_scan">Scan QR</string>
+    <string name="livestock_qr_search">Search</string>
+    <string name="livestock_qr_required">Scan or type the QR code</string>
+    <string name="livestock_qr_scan_unavailable">The scanner is not available on this device. Type the code.</string>
+
+    <string name="farm_edit_title">Edit farm</string>
+    <string name="farm_name_label">Farm name</string>
+    <string name="farm_location_label">Location</string>
+    <string name="farm_size_label">Size (hectares)</string>
+    <string name="farm_size_hint">Optional. Up to 2 decimals.</string>
+    <string name="farm_edit_save">Save changes</string>
+    <string name="farm_error_name_required">The farm name is required</string>
+    <string name="farm_error_name_too_long">The name cannot exceed 100 characters</string>
+    <string name="farm_error_location_required">The location is required</string>
+    <string name="farm_error_location_too_long">The location cannot exceed 200 characters</string>
+    <string name="farm_error_size_invalid">The size must be greater than 0 (up to 2 decimals)</string>
+
+    <!-- App messages (connection, load and save errors) -->
+    <string name="livestock_error_connection">Could not connect to the server</string>
+    <string name="livestock_error_load">Could not load the inventory</string>
+    <string name="livestock_qr_error">Could not look up the QR code</string>
+    <string name="animal_error_load">Could not load the animal</string>
+    <string name="animal_error_register">Could not register the animal</string>
+    <string name="animal_error_save">Could not save the changes</string>
+    <string name="animal_error_deactivate">Could not deactivate the animal</string>
+    <string name="animal_error_sale">Could not register the sale</string>
+    <string name="farm_error_not_found">Farm not found</string>
+    <string name="farm_error_load">Could not load the farm</string>
+    <string name="farm_error_save">Could not save the farm</string>
+    <string name="animal_status_active">Active</string>
+    <string name="animal_status_sold">Sold</string>
+    <string name="animal_status_deceased">Deceased</string>
+    <string name="animal_status_inactive">Inactive</string>
+    <string name="animal_detail_status">Status</string>
+    <string name="animal_detail_farm">Farm</string>
+    <string name="animal_detail_no_farm">No farm assigned</string>
+    <!-- US46: upcoming sanitary event alerts -->
+    <string name="upcoming_events_title">Upcoming events</string>
+    <string name="upcoming_events_open">View upcoming events</string>
+    <string name="upcoming_events_back">Back</string>
+    <string name="upcoming_events_empty">No pending alerts.</string>
+    <string name="upcoming_events_load_error">Couldn\'t load the upcoming events</string>
+    <string name="upcoming_events_unknown_animal">Unidentified animal</string>
+    <string name="upcoming_events_badge_overdue">Overdue</string>
+    <string name="upcoming_events_badge_urgent">Urgent</string>
+    <string name="upcoming_events_badge_upcoming">Upcoming</string>
+    <string name="upcoming_events_due_today">Due today</string>
+    <string name="upcoming_events_due_tomorrow">Due tomorrow</string>
+    <string name="upcoming_events_due_in_days">Due in %1$d days</string>
+    <string name="upcoming_events_overdue_yesterday">Overdue since yesterday</string>
+    <string name="upcoming_events_overdue_days">Overdue by %1$d days</string>
+    <string name="upcoming_events_attention_one">1 event needs attention</string>
+    <string name="upcoming_events_attention_many">%1$d events need attention</string>
+</resources>
