@@ -38,6 +38,17 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import com.jamsell.gethics.livestock.presentation.localizedMessage
+import com.jamsell.gethics.livestock.presentation.qrBitmap
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.KeyboardType
+import com.jamsell.gethics.shared.ui.components.GethicsTextField
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -64,6 +75,8 @@ import com.jamsell.gethics.livestock.presentation.sexText
 import com.jamsell.gethics.livestock.presentation.summaryText
 import com.jamsell.gethics.livestock.presentation.animal_list.formatWeight
 import com.jamsell.gethics.shared.ui.components.AlertBanner
+import com.jamsell.gethics.shared.ui.OnNetworkAvailable
+import com.jamsell.gethics.livestock.presentation.offlineBannerText
 import com.jamsell.gethics.shared.ui.components.ErrorMessage
 import com.jamsell.gethics.shared.ui.components.GethicsButton
 import com.jamsell.gethics.shared.ui.components.GethicsLogoMark
@@ -112,10 +125,26 @@ fun AnimalDetailScreen(
     onOpenClinicalHistory: (String) -> Unit,
     onRegisterEvent: (String) -> Unit,
     onScheduleVaccination: (String) -> Unit,
-    onDeactivated: () -> Unit = onBack
+    onDeactivated: () -> Unit = onBack,
+    onSold: () -> Unit = onBack,
+    onEditFarm: (String) -> Unit = {}
 ) {
     val state = viewModel.state.value
     val animal = state.data
+
+    // US30: cuando la venta se registra, la pantalla vuelve a la lista.
+    LaunchedEffect(viewModel.sold.value) {
+        if (viewModel.sold.value) onSold()
+    }
+
+    if (viewModel.sellingForm.value) {
+        SaleDialog(
+            defaultDate = viewModel.defaultSaleDate(),
+            errors = viewModel.saleErrors.value,
+            onConfirm = viewModel::confirmSale,
+            onCancel = viewModel::cancelSale
+        )
+    }
 
     // US08: cuando la baja se confirma, la pantalla vuelve a la lista (donde el animal ya no aparece).
     LaunchedEffect(viewModel.deactivated.value) {
@@ -125,6 +154,9 @@ fun AnimalDetailScreen(
     if (viewModel.confirmingDeactivation.value) {
         DeactivateDialog(onConfirm = viewModel::confirmDeactivation, onCancel = viewModel::cancelDeactivation)
     }
+
+    // US36: al volver la red, la ficha se actualiza sola.
+    OnNetworkAvailable(enabled = viewModel.offline.value) { viewModel.load() }
 
     // La pantalla vive en el back stack: al volver de editar hay que recargar para ver los cambios.
     LifecycleResumeEffect(viewModel) {
@@ -140,7 +172,7 @@ fun AnimalDetailScreen(
         when {
             state.isLoading && animal == null -> LoadingBox()
             animal == null -> {
-                ErrorMessage(message = state.message, onRetry = { viewModel.load() })
+                ErrorMessage(message = localizedMessage(state.message), onRetry = { viewModel.load() })
                 RoundIconButton(
                     onClick = onBack,
                     modifier = Modifier
@@ -159,11 +191,12 @@ fun AnimalDetailScreen(
 
                 Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (viewModel.offline.value) {
-                        AlertBanner(text = stringResource(R.string.livestock_offline))
+                        AlertBanner(text = offlineBannerText(viewModel.lastUpdated.value))
                     }
                     Text(text = stringResource(R.string.animal_detail_profile), style = SectionLabelStyle)
                     Text(text = stringResource(R.string.animal_detail_general_data), style = SectionTitleStyle)
                     GeneralData(animal = animal, today = LocalDate.now(), farmName = viewModel.farm.value?.name)
+                    QrCard(code = animal.qrCode)
 
                     Spacer(Modifier.height(4.dp))
                     GethicsButton(
@@ -183,10 +216,27 @@ fun AnimalDetailScreen(
                         modifier = Modifier.fillMaxWidth(),
                         outlined = true
                     )
+                    animal.farmId?.let { farmId ->
+                        GethicsButton(
+                            text = stringResource(R.string.animal_detail_edit_farm),
+                            onClick = { onEditFarm(farmId) },
+                            modifier = Modifier.fillMaxWidth(),
+                            outlined = true
+                        )
+                    }
+                    viewModel.saleError.value?.let { error ->
+                        AlertBanner(text = stringResource(R.string.animal_sale_error_prefix, localizedMessage(error)))
+                    }
                     viewModel.deactivationError.value?.let { error ->
-                        AlertBanner(text = stringResource(R.string.animal_deactivate_error_prefix, error))
+                        AlertBanner(text = stringResource(R.string.animal_deactivate_error_prefix, localizedMessage(error)))
                     }
                     if (animal.status == null || animal.status == AnimalStatus.ACTIVE.name) {
+                        GethicsButton(
+                            text = stringResource(R.string.animal_sale_button),
+                            onClick = viewModel::requestSale,
+                            modifier = Modifier.fillMaxWidth(),
+                            isLoading = viewModel.selling.value
+                        )
                         GethicsButton(
                             text = stringResource(R.string.animal_deactivate_button),
                             onClick = viewModel::requestDeactivation,
@@ -293,6 +343,23 @@ private fun GeneralData(animal: Animal, today: LocalDate, farmName: String?) {
     }
 }
 
+/** US29: el QR unico del animal como imagen (se puede escanear en campo), con su codigo debajo. */
+@Composable
+private fun QrCard(code: String?) {
+    val bitmap = remember(code) { qrBitmap(code, 600)?.asImageBitmap() } ?: return
+    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = Color.White, border = BorderStroke(1.dp, Divider)) {
+        Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(
+                bitmap = bitmap,
+                contentDescription = stringResource(R.string.animal_detail_qr_image),
+                modifier = Modifier.size(180.dp)
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(text = code.orEmpty(), style = TileValueStyle)
+        }
+    }
+}
+
 private data class Tile(val icon: ImageVector, val label: String, val value: String)
 
 @Composable
@@ -310,6 +377,59 @@ private fun InfoTile(tile: Tile, modifier: Modifier = Modifier) {
 }
 
 private val DangerColor = Color(0xFFB3261E)
+
+/** Mensajes de validacion de la venta en el idioma de la app; cualquier otro texto se muestra tal cual. */
+@Composable
+private fun localizedSaleError(error: String?): String? = when (error) {
+    null -> null
+    INVALID_PRICE_ERROR -> stringResource(R.string.animal_sale_error_price)
+    INVALID_SALE_DATE_ERROR -> stringResource(R.string.animal_sale_error_date)
+    FUTURE_SALE_DATE_ERROR -> stringResource(R.string.animal_sale_error_future)
+    else -> error
+}
+
+/** US30: precio y fecha de la venta. "Cancelar" cierra el formulario sin llamar al backend. */
+@Composable
+private fun SaleDialog(
+    defaultDate: String,
+    errors: SaleErrors,
+    onConfirm: (price: String, date: String) -> Unit,
+    onCancel: () -> Unit
+) {
+    var price by rememberSaveable { mutableStateOf("") }
+    var date by rememberSaveable { mutableStateOf(defaultDate) }
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(stringResource(R.string.animal_sale_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.animal_sale_message))
+                GethicsTextField(
+                    value = price,
+                    onValueChange = { price = it },
+                    label = stringResource(R.string.animal_sale_price_label),
+                    keyboardType = KeyboardType.Decimal,
+                    errorMessage = localizedSaleError(errors.price),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                GethicsTextField(
+                    value = date,
+                    onValueChange = { date = it },
+                    label = stringResource(R.string.animal_sale_date_label),
+                    helperText = stringResource(R.string.animal_sale_date_hint),
+                    errorMessage = localizedSaleError(errors.date),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(price, date) }) { Text(stringResource(R.string.animal_sale_confirm)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onCancel) { Text(stringResource(R.string.animal_cancel)) }
+        }
+    )
+}
 
 /** US08: confirmacion de la baja. "Cancelar" cierra el dialogo sin llamar al backend (escenario 2). */
 @Composable

@@ -2,11 +2,15 @@ package com.jamsell.gethics.livestock.presentation.animal_detail
 
 import com.jamsell.gethics.livestock.data.AnimalListResponse
 import com.jamsell.gethics.livestock.data.AnimalResponse
+import com.jamsell.gethics.livestock.data.AnimalSaleResponse
+import com.jamsell.gethics.livestock.data.FarmListResponse
 import com.jamsell.gethics.livestock.data.FarmResponse
 import com.jamsell.gethics.livestock.data.FarmService
 import com.jamsell.gethics.livestock.data.LivestockService
 import com.jamsell.gethics.livestock.data.RegisterAnimalRequest
+import com.jamsell.gethics.livestock.data.SellAnimalRequest
 import com.jamsell.gethics.livestock.data.UpdateAnimalRequest
+import com.jamsell.gethics.livestock.data.UpdateFarmRequest
 import com.jamsell.gethics.livestock.data.local.AnimalDao
 import com.jamsell.gethics.livestock.data.local.AnimalEntity
 import com.jamsell.gethics.livestock.data.repository.FarmRepository
@@ -53,6 +57,8 @@ class AnimalDetailViewModelFarmTest {
         override suspend fun updateAnimal(animalId: String, request: UpdateAnimalRequest): Response<AnimalResponse> = error("no usado")
         override suspend fun registerAnimal(request: RegisterAnimalRequest): Response<AnimalResponse> = error("no usado")
         override suspend fun getAnimals(search: String?, status: String?): Response<AnimalListResponse> = error("no usado")
+        override suspend fun sellAnimal(animalId: String, request: SellAnimalRequest): Response<AnimalSaleResponse> = error("no usado")
+        override suspend fun getAnimalByQr(code: String): Response<AnimalResponse> = error("no usado")
     }
 
     private class FakeFarmService(private val reply: () -> Response<FarmResponse>) : FarmService {
@@ -61,6 +67,8 @@ class AnimalDetailViewModelFarmTest {
             requested += farmId
             return reply()
         }
+        override suspend fun getFarms(ownerId: String): Response<FarmListResponse> = error("no usado")
+        override suspend fun updateFarm(farmId: String, request: UpdateFarmRequest): Response<FarmResponse> = error("no usado")
     }
 
     private class FakeDao : AnimalDao {
