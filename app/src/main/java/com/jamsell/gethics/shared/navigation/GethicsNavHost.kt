@@ -185,8 +185,13 @@ fun GethicsNavHost(
         // ---------------- sanitary ----------------
         composable(Routes.SANITARY_CALENDAR) {
             SanitaryCalendarScreen(
-                viewModel = gethicsViewModel { SanitaryCalendarViewModel(container.sanitaryRepository) },
-                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                viewModel = gethicsViewModel {
+                    SanitaryCalendarViewModel(
+                        container.sanitaryRepository,
+                        queue = container.pendingSanitaryDao,
+                        syncer = container.sanitarySyncer
+                    )
+                },                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                 onOpenUpcoming = { navController.navigate(Routes.UPCOMING_EVENTS) }
             )
         }
