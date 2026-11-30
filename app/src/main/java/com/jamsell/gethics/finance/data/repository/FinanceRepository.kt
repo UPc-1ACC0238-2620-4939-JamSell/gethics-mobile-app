@@ -8,15 +8,22 @@ import com.jamsell.gethics.shared.common.Resource
 import com.jamsell.gethics.shared.data.remote.errorMessage
 import java.io.IOException
 import java.time.LocalDate
-
+import com.jamsell.gethics.finance.data.FinancialTransactionStatus
+import com.jamsell.gethics.finance.data.FinancialTransactionType
 private const val CONNECTION_ERROR = "No se pudo conectar con el servidor"
 
 class FinanceRepository(private val service: FinanceService) {
 
     /** US16. Resumen del periodo [from, to]; con ambos en null trae todo el historial. */
-    suspend fun getSummary(ownerId: String, from: LocalDate?, to: LocalDate?): Resource<FinancialSummaryResponse> =
+    suspend fun getSummary(
+        ownerId: String,
+        from: LocalDate?,
+        to: LocalDate?,
+        type: FinancialTransactionType? = null,
+        status: FinancialTransactionStatus? = null
+    ): Resource<FinancialSummaryResponse> =
         try {
-            val response = service.getSummary(ownerId, from?.toString(), to?.toString())
+            val response = service.getSummary(ownerId, from?.toString(), to?.toString(), type?.name, status?.name)
             val body = response.body()
             if (response.isSuccessful && body != null) Resource.Success(body) else Resource.Error(response.errorMessage())
         } catch (e: IOException) {

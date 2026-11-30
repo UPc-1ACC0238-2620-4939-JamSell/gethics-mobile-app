@@ -2,7 +2,8 @@ package com.jamsell.gethics.finance.data
 
 /** Tipos que acepta el backend. Gson los envia por nombre (INCOME / EXPENSE). */
 enum class FinancialTransactionType { INCOME, EXPENSE }
-
+/** US-41: estado del movimiento para filtrar. Se envia por nombre (ACTIVE / VOIDED). */
+enum class FinancialTransactionStatus { ACTIVE, VOIDED }
 /** Body de RegisterTransactionResource (POST api/v1/finances). date: yyyy-MM-dd. description es opcional. */
 data class RegisterTransactionRequest(
     val ownerId: String,

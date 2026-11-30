@@ -24,6 +24,17 @@
     <string name="finance_by_month">View by month</string>
     <string name="finance_empty">No transactions registered for the selected period.</string>
 
+    <!-- US-41: movement filters -->
+    <string name="finance_filter_type_all">All</string>
+    <string name="finance_filter_status_active">Active</string>
+    <string name="finance_filter_status_voided">Voided</string>
+    <string name="finance_filter_range">Date range</string>
+    <string name="finance_filter_clear_range">Clear range</string>
+    <string name="finance_filter_clear">Clear filters</string>
+    <string name="finance_filter_apply">Apply</string>
+    <string name="finance_filter_cancel">Cancel</string>
+    <string name="finance_voided_label">Voided</string>
+
     <!-- Register income / expense -->
     <string name="tx_title">Register income / expense</string>
     <string name="tx_type">Type</string>

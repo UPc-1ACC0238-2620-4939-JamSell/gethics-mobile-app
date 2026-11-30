@@ -2,6 +2,7 @@ package com.jamsell.gethics.finance.data.repository
 
 import com.jamsell.gethics.finance.data.FinanceService
 import com.jamsell.gethics.finance.data.FinancialSummaryResponse
+import com.jamsell.gethics.finance.data.FinancialTransactionStatus
 import com.jamsell.gethics.finance.data.FinancialTransactionType
 import com.jamsell.gethics.finance.data.RegisterTransactionRequest
 import com.jamsell.gethics.finance.data.TransactionResponse
@@ -26,14 +27,24 @@ class FinanceRepositoryTest {
     ) : FinanceService {
         var lastFrom: String? = "sin llamar"
         var lastTo: String? = "sin llamar"
+        var lastType: String? = "sin llamar"
+        var lastStatus: String? = "sin llamar"
 
         override suspend fun registerTransaction(request: RegisterTransactionRequest) = registerResult()
 
         override suspend fun voidFinancialMovement(movementId: Long, request: com.jamsell.gethics.finance.data.VoidMovementRequest?): Response<Unit> = error("no usado")
 
-        override suspend fun getSummary(ownerId: String, from: String?, to: String?): Response<FinancialSummaryResponse> {
+        override suspend fun getSummary(
+            ownerId: String,
+            from: String?,
+            to: String?,
+            type: String?,
+            status: String?
+        ): Response<FinancialSummaryResponse> {
             lastFrom = from
             lastTo = to
+            lastType = type
+            lastStatus = status
             return summaryResult()
         }
     }
@@ -55,6 +66,32 @@ class FinanceRepositoryTest {
 
         assertEquals(null, service.lastFrom)
         assertEquals(null, service.lastTo)
+    }
+
+    @Test
+    fun `getSummary sin filtros no envia tipo ni estado`() = runBlocking {
+        val service = FakeService({ Response.success(summary) })
+        FinanceRepository(service).getSummary("owner", null, null)
+
+        assertEquals(null, service.lastType)
+        assertEquals(null, service.lastStatus)
+    }
+
+    @Test
+    fun `getSummary envia tipo y estado por nombre junto con el rango`() = runBlocking {
+        val service = FakeService({ Response.success(summary) })
+        FinanceRepository(service).getSummary(
+            "owner",
+            LocalDate.of(2026, 9, 1),
+            LocalDate.of(2026, 9, 30),
+            FinancialTransactionType.EXPENSE,
+            FinancialTransactionStatus.VOIDED
+        )
+
+        assertEquals("EXPENSE", service.lastType)
+        assertEquals("VOIDED", service.lastStatus)
+        assertEquals("2026-09-01", service.lastFrom)
+        assertEquals("2026-09-30", service.lastTo)
     }
 
     @Test
